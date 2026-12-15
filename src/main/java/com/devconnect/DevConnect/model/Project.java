@@ -36,7 +36,7 @@ public class Project {
     @Column(name = "github_url")
     private String githubUrl;
 
-    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "project", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private List<ProjectMember> members;
 
@@ -47,7 +47,6 @@ public class Project {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
     }
-
 
     public Project() {}
 
@@ -79,12 +78,31 @@ public class Project {
         return techStack;
     }
 
+    /**
+     * Appends skills to the tech stack. Kept for compatibility with the starter.
+     */
     public void setTechStack(List<Skill> techStack) {
         if(this.techStack == null){
             this.techStack = new ArrayList<>();
         }
-
+        if (techStack == null) {
+            return;
+        }
         this.techStack.addAll(techStack);
+    }
+
+    /**
+     * Replaces the whole tech stack. PUT / PATCH use this so that the request
+     * body is the single source of truth for the project's stack.
+     */
+    public void replaceTechStack(List<Skill> newTechStack) {
+        if (this.techStack == null) {
+            this.techStack = new ArrayList<>();
+        }
+        this.techStack.clear();
+        if (newTechStack != null) {
+            this.techStack.addAll(newTechStack);
+        }
     }
 
     public Developer getOwner() {
@@ -107,11 +125,14 @@ public class Project {
         return members;
     }
 
+    public void setMembers(List<ProjectMember> members) {
+        this.members = members;
+    }
+
     public void addMembers(List<ProjectMember> members) {
         if(members == null || members.isEmpty()){
             return;
         }
-
         if(this.members == null){
             this.members = new ArrayList<>();
         }

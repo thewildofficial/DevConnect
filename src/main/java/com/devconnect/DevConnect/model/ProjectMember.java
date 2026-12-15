@@ -18,12 +18,17 @@ public class ProjectMember {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    /**
+     * Many-to-one: one developer can be a member of many projects, but a single
+     * project_members row points at exactly one developer. The starter used
+     * @ManyToMany here, which cannot be mapped through a plain join column and
+     * contradicts the (developer_id, project_id) unique constraint below.
+     */
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "developer_id", nullable = false)
     private Developer developer;
 
-
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
@@ -81,5 +86,9 @@ public class ProjectMember {
 
     public LocalDateTime getJoinedAt() {
         return joinedAt;
+    }
+
+    public void setJoinedAt(LocalDateTime joinedAt) {
+        this.joinedAt = joinedAt;
     }
 }

@@ -9,7 +9,6 @@ import java.util.List;
 
 @Entity
 @Table(name = "developers")
-//@IdClass(DeveloperPrimaryKey.class)
 public class Developer {
 
     @Id
@@ -17,9 +16,6 @@ public class Developer {
     @Column(name = "developer_id",
             insertable = false)
     private Long developerId;
-
-//    @EmbeddedId
-//    private DeveloperPrimaryKey developerPrimaryKey;
 
     @Column(name = "developer_name",
             nullable = false)
@@ -62,11 +58,11 @@ public class Developer {
             nullable = false)
     private LocalDateTime updatedAt;
 
-    @OneToMany(mappedBy = "developer", fetch =  FetchType.LAZY)
+    @OneToMany(mappedBy = "developer", fetch = FetchType.LAZY)
     @JsonIgnore
     private List<ProjectMember> projectsEnrolled;
 
-    @OneToMany(mappedBy = "owner", fetch =  FetchType.LAZY)
+    @OneToMany(mappedBy = "owner", fetch = FetchType.LAZY)
     @JsonIgnore
     private List<Project> projectsOwned;
 
@@ -83,8 +79,6 @@ public class Developer {
     protected void onUpdate() {
         this.updatedAt = LocalDateTime.now();
     }
-
-
 
     public Developer() {} // No arg constructor --> Required by Spring JPA
 
@@ -123,12 +117,14 @@ public class Developer {
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
     }
+
     public String getBio() {
         return bio;
     }
     public void setBio(String bio) {
         this.bio = bio;
     }
+
     public List<Skill> getSkills() {
         return skills;
     }
@@ -137,7 +133,9 @@ public class Developer {
         if(this.skills == null) {
             this.skills = new ArrayList<>();
         }
-
+        if (skills == null) {
+            return;
+        }
         this.skills.addAll(skills);
     }
 
@@ -145,9 +143,27 @@ public class Developer {
         if(this.skills == null) {
             this.skills = new ArrayList<>();
         }
+        if (skill == null) {
+            return;
+        }
         this.skills.add(skill);
     }
 
+    /**
+     * Replaces the whole skill collection (used by PUT / PATCH, where an omitted
+     * or empty skill list means "this developer has no skills").
+     * Mutating the managed collection in place keeps Hibernate's join-table
+     * bookkeeping (developer_skills) correct.
+     */
+    public void replaceSkills(List<Skill> newSkills) {
+        if (this.skills == null) {
+            this.skills = new ArrayList<>();
+        }
+        this.skills.clear();
+        if (newSkills != null) {
+            this.skills.addAll(newSkills);
+        }
+    }
 
     public String getLinkedInURL() {
         return linkedInURL;
@@ -201,7 +217,11 @@ public class Developer {
         this.yearsOfExperience = yearsOfExperience;
     }
 
+    /**
+     * Number of projects this developer owns. Null-safe: a developer that was
+     * just constructed (not loaded from the database) has no collection yet.
+     */
     public int getActiveProjectCount() {
-        return projectsOwned.size();
+        return projectsOwned == null ? 0 : projectsOwned.size();
     }
 }

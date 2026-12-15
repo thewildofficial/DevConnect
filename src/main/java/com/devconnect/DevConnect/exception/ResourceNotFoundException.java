@@ -1,5 +1,13 @@
 package com.devconnect.DevConnect.exception;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+/**
+ * Thrown when a lookup by id / natural key finds nothing.
+ * Mapped to HTTP 404 by @ResponseStatus.
+ */
+@ResponseStatus(HttpStatus.NOT_FOUND)
 public class ResourceNotFoundException extends RuntimeException {
 
     /**
@@ -11,7 +19,6 @@ public class ResourceNotFoundException extends RuntimeException {
      * The name of the field that was used to look up the resource (e.g., "id", "email").
      */
     private final String fieldName;
-
 
     /**
      * The value of the field that was searched (e.g., 999, "alice@example.com").
@@ -26,7 +33,6 @@ public class ResourceNotFoundException extends RuntimeException {
         this.fieldName = fieldName;
         this.fieldValue = fieldValue;
     }
-
 
     public String getResourceName() {
         return resourceName;
